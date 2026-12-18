@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1035">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>K-Звезда — корейский для юных звёзд</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<div id="sky"></div>
+<div id="petals"></div>
+<div id="app"></div>
+<div id="toasts"></div>
+<script src="js/audio-index.js?v=3"></script>
+<script src="js/hangul.js?v=3"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/avatar.js?v=3"></script>
+<script src="js/bunny.js?v=3"></script>
+<script src="js/music.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));
+  const hadSW = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
+}
+</script>
+</body>
+</html>
