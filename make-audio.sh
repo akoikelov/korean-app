@@ -1,5 +1,5 @@
 #!/bin/bash
-# Озвучка всех корейских слов голосом macOS (Yuna). Запускать на Mac из папки приложения:
+# Озвучка голосом macOS (Yuna) — запасной вариант. Основной: tools/make-audio-melo.py (открытая модель MeloTTS).
 #   bash make-audio.sh
 # Создаёт audio/<имя>.m4a для каждой строки audio/list.tsv. Уже готовые файлы пропускаются.
 cd "$(dirname "$0")"

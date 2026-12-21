@@ -160,18 +160,28 @@
   let localBroken = false;
   function playLocal(list, rate, onFail) {
     const KA = window.KO_AUDIO || {};
-    if (localBroken || !list.every(t => KA[koKey(t)])) return false;
+    if (localBroken) return false;
+    // целая фраза, а если её нет — по слогам (так звучат имена и новые слова)
+    const files = [];
+    for (const t of list) {
+      const key = koKey(t);
+      if (KA[key]) { files.push([KA[key], 250]); continue; }
+      const syl = key.replace(/[^가-힣]/g, '').split('');
+      if (!syl.length || !syl.every(c => KA[c])) return false;
+      syl.forEach((c, k) => files.push([KA[c], k === syl.length - 1 ? 250 : 0]));
+    }
     audioEl = audioEl || new Audio();
-    let i = 0, failed = false;
+    let i = 0, failed = false, gap = 250;
     const fail = () => { if (failed) return; failed = true; audioEl.onended = audioEl.onerror = null; if (i <= 1) localBroken = true; onFail(); };
     const next = () => {
-      if (i >= list.length) return;
-      audioEl.src = 'audio/' + KA[koKey(list[i++])] + '.m4a';
+      if (i >= files.length) return;
+      const [f, g] = files[i++]; gap = g;
+      audioEl.src = 'audio/' + f + '.m4a';
       audioEl.playbackRate = (rate || S.settings.rate) / 0.8;
       audioEl.preservesPitch = true;
       const pr = audioEl.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name !== 'NotAllowedError' && e.name !== 'AbortError') fail(); });
     };
-    audioEl.onended = () => setTimeout(next, 250);
+    audioEl.onended = () => setTimeout(next, gap);
     audioEl.onerror = fail;
     next();
     return true;
@@ -419,7 +429,7 @@
       <section class="hero">
         <div class="hero-art">${Avatar.render(nx ? nx.ch.who : 'mina', { size: 190 })}</div>
         <div>
-          <h1>안녕, ${esc(S.name)}!</h1>
+          <h1>안녕, ${esc(S.koName || S.name)}!</h1>
           <div class="sub">${nx ? `Дальше: <b>${nx.ch.title}</b> — ${nx.node.label}` : 'Ты прошла весь сюжет! Ты настоящая звезда 🌟'}</div>
           <div class="btnrow" style="justify-content:flex-start;margin-top:14px">
             <button class="btn primary big" id="h-go">${nx ? '▶ Продолжить' : '🌟 Сюжет'}</button>
@@ -439,6 +449,7 @@
       </section>
       <div class="modes">
         ${mode('story', '🗺️', 'Сюжет', 'Верни звуки Сеулу', '#ff7eb6')}
+        ${mode('levels', '🏆', 'Уровни', 'Необычные уроки: шифровки, чаты, кафе', '#ffd166')}
         ${mode('abc', '한', 'Хангыль', 'Все буквы и слоги', '#5fe0b0')}
         ${mode('dict', '📚', 'Словарик', 'Карточки по темам', '#ffd166')}
         ${mode('rain', '🌠', 'Звездопад', 'Лови слова на слух', '#5ee7ff')}
@@ -453,7 +464,7 @@
     $('#h-review').onclick = () => startReview();
     $('#h-pet').onclick = () => showPet();
     const go = { story: showStory, abc: showAlphabet, dict: showDict, rain: () => startRain(showHome), pairs: freePairs, lab: () => runBuild({ free: true }, showHome),
-      speak: showSpeak, shop: () => showShop('themes'), pet: showPet, parents: showParents };
+      speak: showSpeak, levels: () => window.Levels && Levels.show(), shop: () => showShop('themes'), pet: showPet, parents: showParents };
     $$('.mode').forEach(b => b.onclick = () => { sound('tap'); go[b.dataset.m](); });
   }
   const mode = (id, icon, t, sub, c) => `<button class="mode" data-m="${id}" style="--c:${c}"><span class="mi">${icon}</span><b>${t}</b><small>${sub}</small></button>`;
@@ -1301,6 +1312,10 @@
     const close = () => { clearInterval(t); ov.remove(); };
     $('#rgo', ov).onclick = close; $('#rskip', ov).onclick = close;
   }
+
+  // доступ для модуля уровней (levels.js)
+  window.KApp = { $, $$, rnd, shuffle, esc, get S() { return S; }, save, shell, say, sound, toast, burstAt, shake, confetti, modal, dialogue,
+    addXP, addCoins, markActiveDay, dailyDone, feedPet, unlock, later, every, bigSplash, comboSplash, showHome, giveCard, hasVoice };
 
   /* ==================== Старт ==================== */
   applyTheme(); petals();
